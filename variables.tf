@@ -39,6 +39,7 @@ variable "parameter_store_config" {
     data_type       = optional(string, "text")
     kms_key_id      = optional(string, null)
     custom_name     = optional(string, null)
+    manage_value    = optional(bool, true)
     additional_tags = optional(map(string), {})
   }))
 
