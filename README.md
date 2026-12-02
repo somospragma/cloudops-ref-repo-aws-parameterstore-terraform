@@ -127,6 +127,7 @@ Cada parámetro en `parameter_store_config` soporta:
 | `data_type` | Tipo de datos | `string` | ❌ | `"text"` |
 | `kms_key_id` | Clave KMS específica para este parámetro | `string` | ❌ | `null` |
 | `custom_name` | Nombre personalizado del parámetro (sobrescribe nomenclatura estándar) | `string` | ❌ | `null` |
+| `manage_value` | Si es `false`, Terraform crea el parámetro con `value` como valor inicial y luego ignora los cambios del valor (se gestiona fuera de Terraform) | `bool` | ❌ | `true` |
 | `additional_tags` | Etiquetas adicionales específicas | `map(string)` | ❌ | `{}` |
 
 ## Outputs
@@ -222,6 +223,23 @@ parameter_store_config = {
   }
 }
 ```
+
+### Valor gestionado fuera de Terraform
+
+Para parámetros cuyo valor se carga o rota manualmente (por ejemplo un secreto que no debe quedar en `.tfvars`), use `manage_value = false`. Terraform crea el parámetro con un valor inicial de marcador y no revierte los cambios posteriores del valor; nombre, tipo, KMS, descripción y tags sí se siguen gestionando.
+
+```hcl
+parameter_store_config = {
+  "principal-id" = {
+    type         = "SecureString"
+    value        = "PENDIENTE" # marcador, no es el secreto real
+    description  = "Cuenta payer, poblada manualmente"
+    manage_value = false
+  }
+}
+```
+
+> Cambiar `manage_value` en un parámetro existente mueve el recurso entre `aws_ssm_parameter.parameter_store` y `aws_ssm_parameter.parameter_store_unmanaged`. Use un bloque `moved` en el Root para evitar que se destruya y recree.
 
 ## Integración con Provider Tags
 
